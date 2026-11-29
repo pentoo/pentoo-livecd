@@ -10,9 +10,6 @@ sys-apps/paludis
 dev-db/mysql
 dev-db/mysql-cluster
 
-#troubleshooting, what requires the failing pip
-#dev-python/pip
-
 #gpd pocket needs 1.1.5 and 1.1.6 has a different dep structure so just force over the hurdle
 <media-libs/alsa-lib-1.1.6
 
@@ -40,14 +37,11 @@ virtual/w3m
 <sys-kernel/pentoo-sources-6.18.6
 <x11-drivers/nvidia-drivers-390.67
 <dev-lang/perl-5.40
-<dev-python/ipython-7
 <sys-boot/grub-2.04
 <app-portage/gemato-14.3
-<dev-python/matplotlib-3.1.2
 <dev-libs/libevent-2.1.11
 <sys-libs/readline-8.0_p4
 <dev-libs/icu-67.1
-dev-lang/python:3.6
 <app-misc/hivex-1.3.18
 <net-wireless/gr-osmosdr-0.2.3
 <dev-libs/protobuf-3.14.0
@@ -55,10 +49,6 @@ dev-lang/python:3.6
 
 #async issues for sure
 <sys-apps/portage-2.3.101-r2
-
-#python2 only
-<net-analyzer/net-snmp-5.8.1_rc1
-<net-analyzer/recon-ng-5.1.1
 
 #wierdly broken, probably
 ~www-client/firefox-91.3.0
