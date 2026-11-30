@@ -21,7 +21,7 @@ wait_for_it() {
 #stages building at the same time share tmp dir prefixes, so each glob has to
 #stop at the version stamp; livecd/tools/test-catalyst-clean.sh checks this
 catalyst_clean() {
-  if [ "${stage}" = "stage4-pentoo" ] || [ "${stage}" = "stage4-pentoo-full" ] || [ "${stage}" = "stage4-pentoo-core" ] || [ "${stage}" = "stage4-docker" ]; then
+  if [ "${stage}" = "stage4-pentoo" ] || [ "${stage}" = "stage4-pentoo-full" ] || [ "${stage}" = "stage4-pentoo-core" ] || [ "${stage}" = "stage4-docker" ] || [ "${stage}" = "stage4-seed" ]; then
     rm -rf /var/tmp/catalyst/tmp/hardened/stage4-"${subarch}-${stage#stage4-}"-20*
   elif [ "${stage}" = "binpkg-update-seed" ] || [ "${stage}" = "binpkg-update" ] ; then
     rm -rf /var/tmp/catalyst/tmp/hardened/stage4-"${subarch}"-binpkg-update-20*

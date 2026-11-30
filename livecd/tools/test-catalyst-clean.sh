@@ -35,6 +35,7 @@ exec "${ns[@]}" bash -euc '
 		stage4-pentoo-core stage4-amd64-pentoo-core-2026.0
 		stage4-pentoo-full stage4-amd64-pentoo-full-2026.0
 		stage4-docker stage4-amd64-docker-2026.0
+		stage4-seed stage4-amd64-seed-2026.0
 		binpkg-update stage4-amd64-binpkg-update-2026.0
 		binpkg-update-seed stage4-amd64-binpkg-update-2026.0
 		livecd-stage2 livecd-stage2-amd64-2026.0
