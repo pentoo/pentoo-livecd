@@ -35,6 +35,9 @@ then
 elif [ "${target}" = stage4-docker ]
 then
 	echo "version_stamp: docker-${VERSION_STAMP}"
+elif [ "${target}" = stage4-seed ]
+then
+	echo "version_stamp: seed-${VERSION_STAMP}"
 elif [[ ${target} = binpkg-update* ]]
 then
 	echo "version_stamp: binpkg-update-${VERSION_STAMP}"
@@ -76,13 +79,16 @@ case ${target} in
 	stage2|stage3)
 		echo "pkgcache_path: /catalyst/packages/${profile_arch}-${profile}-bootstrap"
 		;;
-	stage4|stage4-pentoo|stage4-pentoo-core|stage4-pentoo-full|stage4-docker|binpkg-update-seed|binpkg-update|livecd-stage2-core|livecd-stage2|livecd-stage2-full)
+	stage4|stage4-seed|stage4-pentoo|stage4-pentoo-core|stage4-pentoo-full|stage4-docker|binpkg-update-seed|binpkg-update|livecd-stage2-core|livecd-stage2|livecd-stage2-full)
 		echo "pkgcache_path: /catalyst/packages/${profile_arch}-${profile}"
 		;;
 esac
 
 case ${target} in
 	stage1)
+		echo "source_subpath: ${profile}/stage4-${subarch}-seed-${VERSION_STAMP}.${compressed_extension}"
+		;;
+	stage4-seed)
     ## let's run in circles
     if [ -f "/catalyst/builds/${profile}/stage4-${subarch}-${VERSION_STAMP}.${compressed_extension}" ]; then
       echo "source_subpath: ${profile}/stage4-${subarch}-${VERSION_STAMP}.${compressed_extension}"
@@ -212,7 +218,7 @@ then
 	echo "common_flags: -O3 -mtune=pentium-m -pipe -fomit-frame-pointer -frecord-gcc-switches"
 fi
 
-if [ "${target}" = stage4-pentoo ] || [ "${target}" = "stage4-pentoo-core" ] || [ "${target}" = "stage4-pentoo-full" ] || [ "${target}" = "stage4-pentoo-full" ] || [ "${target}" = "stage4-docker" ]
+if [ "${target}" = stage4-pentoo ] || [ "${target}" = "stage4-pentoo-core" ] || [ "${target}" = "stage4-pentoo-full" ] || [ "${target}" = "stage4-docker" ] || [ "${target}" = "stage4-seed" ]
 then
 	echo "target: stage4"
 elif [[ ${target} = binpkg-update* ]]
@@ -233,7 +239,7 @@ case ${target} in
 	stage1|stage2|stage3)
 		echo "profile: pentoo:pentoo/hardened/linux/${label_arch}/23.0/split-usr/bootstrap"
 		;;
-	stage4|stage4-pentoo|stage4-pentoo-full|stage4-pentoo-core|stage4-docker|binpkg-update-seed|binpkg-update)
+	stage4|stage4-seed|stage4-pentoo|stage4-pentoo-full|stage4-pentoo-core|stage4-docker|binpkg-update-seed|binpkg-update)
 		echo "profile: pentoo:pentoo/hardened/linux/${label_arch}/23.0/split-usr"
 		;;
 	livecd-stage2-core|livecd-stage2|livecd-stage2-full)
@@ -255,6 +261,11 @@ case ${target} in
 		echo "stage4/packages: --update --deep --newuse @world"
     #echo "stage4/rm: /usr/lib/debug /catalyst"
     echo "stage4/rm: /catalyst /tmp/* /etc/portage/gnupg"
+		;;
+	stage4-seed)
+		#stage1 builds with this as it is (no update_seed), so it has to update everything stage1 uses
+		echo "stage4/packages: --update --deep --newuse --changed-deps --with-bdeps=y --oneshot @world sys-devel/gcc dev-libs/mpfr dev-libs/mpc dev-libs/gmp sys-libs/glibc app-arch/lbzip2 dev-build/libtool dev-lang/perl net-misc/openssh dev-libs/openssl sys-libs/readline sys-libs/ncurses app-portage/gemato x11-libs/libpciaccess"
+		echo "stage4/rm: /catalyst /tmp/* /etc/portage/gnupg"
 		;;
 	stage4-pentoo)
 		echo "stage4/fsscript: /usr/src/pentoo/pentoo-livecd/livecd/specs/fsscripts/fsscript-stage4-pentoo.sh"

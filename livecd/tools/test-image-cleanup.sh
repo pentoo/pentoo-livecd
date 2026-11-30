@@ -21,9 +21,9 @@ trap 'rm -rf "${root}"' EXIT
 sed -e "s#/usr/src/pentoo/pentoo-livecd/livecd/specs/#${livecd}/specs/#g" \
 	-e "s#/catalyst/builds/#${root}/catalyst/builds/#g" \
 	"${livecd}/specs/build_spec.sh" > "${root}/build_spec.sh"
-# the stage4 target looks for its stage3 seed
+# the stage4 and stage4-seed targets look for the tarball they start from
 mkdir -p "${root}/catalyst/builds/hardened"
-touch "${root}/catalyst/builds/hardened/stage3-amd64-$(date +%Y).0.tar.zstd"
+touch "${root}/catalyst/builds/hardened/stage"{3,4}"-amd64-$(date +%Y).0.tar.zstd"
 failed=0
 
 check() {
@@ -42,7 +42,7 @@ removes_keyring() {
 	grep "^$2: " "$1" | tr ' ' '\n' | grep -qx /etc/portage/gnupg
 }
 
-for target in stage4 stage4-pentoo stage4-pentoo-full stage4-pentoo-core stage4-docker \
+for target in stage4 stage4-seed stage4-pentoo stage4-pentoo-full stage4-pentoo-core stage4-docker \
 	binpkg-update-seed binpkg-update livecd-stage2 livecd-stage2-full livecd-stage2-core; do
 	bash "${root}/build_spec.sh" amd64 hardened "${target}" > "${root}/${target}.spec" 2> /dev/null
 	case ${target} in
