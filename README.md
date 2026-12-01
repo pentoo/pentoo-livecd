@@ -136,7 +136,8 @@ no network.
 docker target removes `/etc/portage/gnupg`. getuto keeps a private local
 trust key and its passphrase there, so each install has to make its own
 rather than get one shipped in an image. It also checks that each
-Dockerfile empties the binpkg locations with `eclean-pkg` rather than `rm`.
+Dockerfile empties the binpkg locations with `eclean-pkg` rather than `rm`,
+and that every emerge in one that can install something uses the binhost.
 Binpkgs from the Pentoo binhosts are kept in the `binrepos.conf` locations
 under `/var/cache/binhost`, not in PKGDIR, and eclean-pkg finds them all.
 Finally, no fsscript may remove DISTDIR or PKGDIR. Catalyst bind-mounts the
@@ -168,6 +169,14 @@ it, the lines have to succeed and do nothing. It needs docker and the
 `portage` volume container from `gentoo/portage`, but no privileges.
 `test-image-cleanup.sh` checks that each of those Dockerfiles runs the
 helper before its first emerge.
+
+`livecd/tools/test-docker-core-ci.sh OVERLAY` runs the pentoo-core-ci
+Dockerfile's emerge lines with `--pretend` in `pentoolinux/pentoo-core`, with
+the trees mounted the same way. That image is pentoo-core plus build deps, so
+the lines have to resolve, add packages and reinstall none. It also lists what
+would be compiled because the binhost has no matching binpkg, and `--strict`
+makes that fail. It needs docker, the `portage` volume container and the
+network, but no privileges.
 
 The iso keeps the repos, so a user can emerge on it without syncing first.
 `root_overlay/etc/local.d/50-pentoo-trust-helper.start` runs

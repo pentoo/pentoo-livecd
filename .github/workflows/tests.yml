@@ -41,3 +41,5 @@ jobs:
           path: overlay
       - name: docker images trust the binhost keys before they emerge
         run: livecd/tools/test-docker-trust.sh overlay
+      - name: pentoo-core-ci adds build deps and reinstalls nothing
+        run: livecd/tools/test-docker-core-ci.sh overlay

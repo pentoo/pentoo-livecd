@@ -6,9 +6,9 @@
 # stage4/rm or livecd/rm list removes the keyring, and that every Dockerfile
 # that runs commands removes it too.  Those Dockerfiles must also empty every
 # binpkg location with eclean-pkg rather than rm, which would miss the
-# binrepos.conf locations.  No fsscript may remove DISTDIR or PKGDIR: catalyst
-# bind-mounts the host's distfiles and package cache there, so that wipes the
-# binhost's whole cache.  Needs no root.
+# binrepos.conf locations, and install from the binhost.  No fsscript may
+# remove DISTDIR or PKGDIR: catalyst bind-mounts the host's distfiles and
+# package cache there, so that wipes the binhost's whole cache.  Needs no root.
 #
 # usage: test-image-cleanup.sh
 
@@ -67,6 +67,13 @@ trusts_before_emerge() {
 leaves_binpkgs_to_eclean() {
 	! grep -v '^[[:space:]]*#' "$1" | grep -qE 'rm -rf[^&]*(binpkgs|PKGDIR|/var/cache/binhost)'
 }
+# $1 Dockerfile: the emerges that can install something use the binhost
+uses_binhost() {
+	local emerges
+	emerges=$(grep -v '^[[:space:]]*#' "$1" | grep -E '(^|[[:space:]])emerge ' | grep -vE -- '--deselect|--depclean')
+	! grep -v '^[[:space:]]*#' "$1" | grep -qE -- '(^|[^-])-getbinpkg|--getbinpkg(=| )n|--usepkg(=| )n' &&
+		! printf '%s\n' "${emerges}" | grep -vq -- '--getbinpkg=y'
+}
 
 for dockerfile in "${livecd}"/automation/docker/*/Dockerfile; do
 	image=${dockerfile%/Dockerfile}
@@ -77,6 +84,7 @@ for dockerfile in "${livecd}"/automation/docker/*/Dockerfile; do
 	check "docker ${image##*/}: doesn't rm binpkg locations itself" leaves_binpkgs_to_eclean "${dockerfile}"
 	if grep -v '^[[:space:]]*#' "${dockerfile}" | grep -q 'emerge '; then
 		check "docker ${image##*/}: trusts the binhost keys before it emerges" trusts_before_emerge "${dockerfile}"
+		check "docker ${image##*/}: installs from the binhost" uses_binhost "${dockerfile}"
 	fi
 done
 
