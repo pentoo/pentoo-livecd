@@ -16,8 +16,6 @@ LABEL org.opencontainers.image.created=$BUILD_DATE \
       org.opencontainers.image.url='https://www.pentoo.org' \
       org.opencontainers.image.authors="Zero_Chaos"
 
-# --security=insecure is only needed for go
-
 # disable minimal (pentoo-core is default minimal)
 #RUN sed -i 's# pentoo-minimal##' /etc/portage/make.conf
 
@@ -27,15 +25,9 @@ RUN --mount=type=bind,from=portage,source=/var/db/repos,target=/var/db/repos \
   if [ -f "${helper}" ]; then bash "${helper}"; fi && \
   #only python -O and -OO use these
   export INSTALL_MASK="$(portageq envvar INSTALL_MASK) *.opt-1.pyc *.opt-2.pyc" && \
-  goornogo="$(portageq match / 'dev-lang/go')" && \
-  if [ -z "${goornogo}" ]; then \
-    FEATURES="-getbinpkg -ipc-sandbox -network-sandbox -pid-sandbox" emerge -1 --usepkg=y dev-lang/go-bootstrap --jobs="$(nproc)" --load-average="$(nproc)" --quiet; \
-    FEATURES="-getbinpkg -ipc-sandbox -network-sandbox -pid-sandbox" emerge -1 --usepkg=y dev-lang/go --jobs="$(nproc)" --load-average="$(nproc)" --quiet; \
-    FEATURES="-getbinpkg -ipc-sandbox -network-sandbox -pid-sandbox" emerge -C dev-lang/go-bootstrap --quiet; \
-  fi; \
-  USE="-natspec" FEATURES="-getbinpkg -ipc-sandbox -network-sandbox -pid-sandbox" emerge -1 --usepkg=y  --jobs="$(nproc)" --load-average="$(nproc)" --verbose --quiet app-arch/unzip && \
-  USE="-verify-sig" FEATURES="-getbinpkg -ipc-sandbox -network-sandbox -pid-sandbox" emerge -1 --usepkg=y --jobs="$(nproc)" --load-average="$(nproc)" --verbose --quiet dev-build/automake && \
-  FEATURES="-getbinpkg -ipc-sandbox -network-sandbox -pid-sandbox" emerge --usepkg=y --with-bdeps=y --jobs="$(nproc)" --load-average="$(nproc)" --verbose --quiet @world && \
+  FEATURES="-ipc-sandbox -network-sandbox -pid-sandbox" emerge -1 --getbinpkg=y --buildpkg=n --rebuilt-binaries=n --noreplace --jobs="$(nproc)" --load-average="$(nproc)" --quiet dev-lang/go && \
+  #--deep=1 adds the build deps of what's in @world; without --update everything in @world is reinstalled
+  FEATURES="-ipc-sandbox -network-sandbox -pid-sandbox" emerge --getbinpkg=y --buildpkg=n --rebuilt-binaries=n --update --deep=1 --with-bdeps=y --jobs="$(nproc)" --load-average="$(nproc)" --verbose --quiet @world && \
   eselect news read && \
   #nothing is installed in /var/empty, so with it as ROOT eclean-pkg --deep empties PKGDIR and every binrepos.conf location
   mkdir -p "$(portageq pkgdir)" && ROOT=/var/empty eclean-pkg --deep && \
