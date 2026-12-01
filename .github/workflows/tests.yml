@@ -5,11 +5,14 @@ on:
     branches: [master]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   tools:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: shellcheck
         run: shellcheck livecd/tools/*.sh livecd/automation/pentoo_sign_binpkgs.sh livecd/root_overlay/etc/local.d/50-pentoo-trust-helper.start
       # Ubuntu's AppArmor policy blocks mounts in unprivileged user namespaces
@@ -27,7 +30,7 @@ jobs:
   sign:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: binpkg signing
         run: |
           docker create --name portage gentoo/portage
@@ -36,7 +39,7 @@ jobs:
         run: livecd/tools/test-docker-eclean.sh
       - name: pentoo-core's rc-update lines work on current openrc
         run: livecd/tools/test-docker-rc-update.sh
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           repository: pentoo/pentoo-overlay
           path: overlay
