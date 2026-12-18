@@ -190,10 +190,9 @@ cat <<-EOF >> /etc/portage/make.conf.new
 
 	#MAKEOPTS is set automatically by the profile to jobs equal to processors, you do not need to set it.
 
-	#Default VIDEO_CARDS setting enables nearly everything, you can enable fewer here if you like:
-	#VIDEO_CARDS="nvidia nouveau amdgpu radeon"
-	#Intel gpu should use modesetting driver which isn't optional but the recommended setting is: VIDEO_CARDS="intel i965"
-	#you can check available options with "emerge -vp xorg-drivers"
+	#The profile builds graphics drivers for nearly every GPU. To build only the ones this machine needs,
+	#set VIDEO_CARDS with the pentoo-video-cards script, which explains each entry it picks:
+	#  "\$(portageq get_repo_path / pentoo)/scripts/pentoo-video-cards" >> /etc/portage/make.conf
 EOF
 mv -f /etc/portage/make.conf.new /etc/portage/make.conf || error_handler
 
