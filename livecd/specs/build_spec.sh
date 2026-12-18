@@ -269,21 +269,21 @@ case ${target} in
 		;;
 	stage4-pentoo)
 		echo "stage4/fsscript: /usr/src/pentoo/pentoo-livecd/livecd/specs/fsscripts/fsscript-stage4-pentoo.sh"
-		echo "stage4/use: livecd livecd-stage1 -office -pentoo-full -libzfs -video_cards_fglrx -video_cards_nvidia"
+		echo "stage4/use: livecd livecd-stage1 -office -pentoo-full -libzfs -video_cards_nvidia"
 		echo "stage4/packages: --update --deep --newuse pentoo/pentoo"
     #echo "stage4/rm: /usr/lib/debug /catalyst"
     echo "stage4/rm: /catalyst /tmp/* /etc/portage/gnupg"
 		;;
 	stage4-pentoo-full)
 		echo "stage4/fsscript: /usr/src/pentoo/pentoo-livecd/livecd/specs/fsscripts/fsscript-stage4-pentoo.sh"
-		echo "stage4/use: livecd livecd-stage1 -libzfs -video_cards_fglrx -video_cards_nvidia"
+		echo "stage4/use: livecd livecd-stage1 -libzfs -video_cards_nvidia"
 		echo "stage4/packages: --update --deep --newuse pentoo/pentoo"
     #echo "stage4/rm: /usr/lib/debug /catalyst"
     echo "stage4/rm: /catalyst /tmp/* /etc/portage/gnupg"
 		;;
 	stage4-pentoo-core)
 		echo "stage4/fsscript: /usr/src/pentoo/pentoo-livecd/livecd/specs/fsscripts/fsscript-stage4-pentoo.sh"
-		echo "stage4/use: livecd pentoo-minimal livecd-stage1 -libzfs -video_cards_fglrx -video_cards_nvidia"
+		echo "stage4/use: livecd pentoo-minimal livecd-stage1 -libzfs -video_cards_nvidia"
 		echo "stage4/packages: --update --deep --newuse pentoo/pentoo-core"
     #echo "stage4/rm: /usr/lib/debug /catalyst"
     echo "stage4/rm: /catalyst /tmp/* /etc/portage/gnupg"
@@ -295,7 +295,7 @@ case ${target} in
     echo "stage4/rm: /usr/lib/debug /catalyst /var/db/repos/* /var/cache/edb/dep/* /var/log/emerge.log /var/log/emerge-fetch.log /etc/portage/profile /usr/share/doc /tmp/* /etc/portage/gnupg"
 		;;
 	binpkg-update*)
-		echo "stage4/use: livecd livecd-stage1 pentoo-full -libzfs -video_cards_fglrx -video_cards_nvidia"
+		echo "stage4/use: livecd livecd-stage1 pentoo-full -libzfs -video_cards_nvidia"
 		echo "stage4/packages: --update --deep --newuse pentoo/pentoo"
 		echo "stage4/fsscript: /usr/src/pentoo/pentoo-livecd/livecd/specs/fsscripts/call-pentoo-updater.sh"
     #echo "stage4/rm: /usr/lib/debug /catalyst"
