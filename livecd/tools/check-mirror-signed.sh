@@ -27,7 +27,6 @@ shift $((OPTIND - 1))
 
 if [ "${#mirrors[@]}" -eq 0 ]; then
 	mirrors=(
-		https://pentoo.glpgs.io/Packages/
 		https://ftp.acc.umu.se/mirror/pentoo.ch/Packages/
 		https://pentoo.osuosl.org/Packages/
 		https://www.pentoo.ch/isos/Packages/
