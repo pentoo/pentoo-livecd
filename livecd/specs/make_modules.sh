@@ -52,22 +52,16 @@ mkdir -p /dev/shm/distfiles/rootfs/var/cache/distfiles/
 #make sure it's all in the local store too
 #ACCEPT_LICENSE="Broadcom" emerge -FO b43-firmware b43legacy-firmware
 ACCEPT_KEYWORDS="-* amd64" USE="tools" emerge -fO '=x11-drivers/nvidia-drivers-580*'
-#ACCEPT_KEYWORDS="-* x86" linux32 emerge -FO nvidia-drivers
 
 ##if we don't clean this out it gets big.  this box doesn't reboot much
 rm -rf /dev/shm/distfiles/*
 #ACCEPT_LICENSE="Broadcom" DISTDIR="/dev/shm/distfiles/" emerge -FO b43-firmware b43legacy-firmware
 DISTDIR="/dev/shm/distfiles/" ACCEPT_KEYWORDS="-* amd64" USE="tools" emerge -fO '=x11-drivers/nvidia-drivers-580*'
-#DISTDIR="/dev/shm/distfiles/" ACCEPT_KEYWORDS="-* x86" linux32 emerge -FO nvidia-drivers
-#remove the older version of 64 bit driver
-#rm -f /dev/shm/distfiles/NVIDIA-Linux-x86_64-390.??.run
 rm -rf /dev/shm/distfiles/tmp
 mkdir -p /dev/shm/distfiles/tmp
-#cp /dev/shm/distfiles/{*[Ll]inux*,xvba*} /dev/shm/distfiles/tmp/
 cp /dev/shm/distfiles/*[Ll]inux-x86* /dev/shm/distfiles/tmp/
 cp /dev/shm/distfiles/nvidia-*.tar.*z* /dev/shm/distfiles/tmp/
 cp /dev/shm/distfiles/NVIDIA-kernel-module-source-* /dev/shm/distfiles/tmp/
-#rm /dev/shm/distfiles/tmp/nvidia-installer*
 #cp /dev/shm/distfiles/broadcom-wl* /dev/shm/distfiles/tmp/
 #cp /dev/shm/distfiles/wl_apsta-3.130.20.0.o /dev/shm/distfiles/tmp
 mkdir -p /dev/shm/portage/rootfs/var/cache/distfiles
