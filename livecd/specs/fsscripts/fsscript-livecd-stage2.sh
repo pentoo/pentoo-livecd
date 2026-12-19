@@ -191,8 +191,8 @@ cat <<-EOF >> /etc/portage/make.conf.new
 	#MAKEOPTS is set automatically by the profile to jobs equal to processors, you do not need to set it.
 
 	#The profile builds graphics drivers for nearly every GPU. To build only the ones this machine needs,
-	#set VIDEO_CARDS with the pentoo-video-cards script, which explains each entry it picks:
-	#  "\$(portageq get_repo_path / pentoo)/scripts/pentoo-video-cards" >> /etc/portage/make.conf
+	#run pentoo-video-cards to see the VIDEO_CARDS it picks for this machine and why, then add it here with:
+	#  pentoo-video-cards --write
 EOF
 mv -f /etc/portage/make.conf.new /etc/portage/make.conf || error_handler
 

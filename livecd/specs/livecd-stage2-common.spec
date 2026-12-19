@@ -14,7 +14,7 @@ livecd/fsscript: /usr/src/pentoo/pentoo-livecd/livecd/specs/fsscripts/fsscript-l
 
 # This is a set of arguments that get passed to the bootloader for your CD.  It
 # is used on the x86/amd64 release media to enable keymap selection.
-livecd/bootargs: nodhcp secureconsole overlayfs max_loop=256 dokeymap video=uvesafb:mtrr:3,ywrap,1024x768-16 console=tty0 net.ifnames=0 scsi_mod.use_blk_mq=1 ipv6.autoconf=0 verify
+livecd/bootargs: nodhcp secureconsole overlayfs max_loop=256 dokeymap console=tty0 net.ifnames=0 scsi_mod.use_blk_mq=1 ipv6.autoconf=0 verify
 
 # This option controls quite a bit of catalyst internals and sets up several
 # defaults.  Each type behaves slightly differently and is explained below.
@@ -69,7 +69,6 @@ boot/kernel/pentoo/use: livecd
 # This is a list of packages that will be unmerged after all the kernels have
 # been built.  There are no checks on these packages, so be careful what you
 # add here.  They can potentially break your CD.
-#livecd/unmerge: x11-drivers/ati-drivers x11-drivers/nvidia-drivers
 
 # This option is used to empty the directories listed.  It is useful for getting
 # rid of files that don't belong to a particular package, or removing files from
