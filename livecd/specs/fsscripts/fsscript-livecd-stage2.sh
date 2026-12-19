@@ -486,12 +486,6 @@ for python_slot in $(emerge --info | grep -oE '^PYTHON_TARGETS=".*(python3_[0-9]
 done
 emerge -c python --with-bdeps=n ${EXCLUDES}
 
-#cleanup binary drivers
-if portageq has_version / x11-drivers/nvidia-drivers; then
-  emerge -C nvidia-drivers || error_handler
-  rm -f /lib/modules/*/video/*
-fi
-
 ## XXX: THIS IS A HORRIBLE IDEA!!!!
 # So it seems I have picked /var/log/portage to just randomly spew stuff into
 if portageq has_version / dev-lang/ruby; then
