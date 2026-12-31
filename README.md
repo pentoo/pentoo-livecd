@@ -208,3 +208,19 @@ key, and removes itself once that works. The installer copies `/etc` without
 deleting, so an install runs it once more on its first boot.
 `livecd/tools/test-livecd-trust-hook.sh` checks it with a stub helper and
 needs no root.
+
+## Deleting merged branches
+
+GitHub's "Automatically delete head branches" setting is on, but it leaves the
+branches of pull requests merged by auto-merge. The "Delete merged branches"
+workflow runs `livecd/tools/delete-merged-branches.sh` after a pull request's
+tests pass, waiting for the merge, and once a day. A branch stays if it is
+protected, has commits its merged pull request didn't have, or is the head or
+base of an open pull request. To see what it would delete:
+
+```
+livecd/tools/delete-merged-branches.sh -n pentoo/pentoo-livecd
+```
+
+`livecd/tools/test-delete-merged-branches.sh` checks it with a stub `gh`, so it
+needs `jq` but no network.
