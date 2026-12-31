@@ -8,7 +8,7 @@ fi
 
 arch="$1"
 
-. /etc/cron.scripts/pentoo_functions.sh
+. /usr/src/pentoo/pentoo-livecd/livecd/automation/pentoo_functions.sh
 
 for stage in binpkg-update-seed livecd-stage2 livecd-stage2-full
 do
