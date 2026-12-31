@@ -141,4 +141,8 @@ rm -f "${root}/mirror-ran"
 PATH="${root}/bin:${PATH}" sh "${root}/pentoo_binpkgs.sh" > /dev/null 2>&1 || true
 check "pentoo_binpkgs.sh does not mirror when signing fails" test ! -e "${root}/mirror-ran"
 
+stray=$(grep -E '^[[:space:]]*(\.|source) .*pentoo_functions\.sh' "${automation}"/*.sh |
+	grep -vF ' /usr/src/pentoo/pentoo-livecd/livecd/automation/pentoo_functions.sh' || true)
+check "every script loads the repo's pentoo_functions.sh${stray:+, not ${stray}}" test -z "${stray}"
+
 exit "${failed}"
