@@ -2,9 +2,11 @@
 # Sign the unsigned gpkg binpkgs in each PKGDIR with the binhost key on the
 # YubiKey, refresh the PKGDIR's index and verify every package in it.  The
 # card's user PIN file is the switch: without it this only refreshes the
-# index.  See "Signing binpkgs" in README.md.
+# index.  --iso makes a detached signature, ISO.asc, with the same key and
+# switch.  See "Signing binpkgs" in README.md.
 #
 # usage: pentoo_sign_binpkgs.sh PKGDIR...
+#        pentoo_sign_binpkgs.sh --iso ISO...
 #        pentoo_sign_binpkgs.sh --verify PKGDIR...
 #        pentoo_sign_binpkgs.sh --init PUBKEY.asc
 #        pentoo_sign_binpkgs.sh --test-pin
@@ -80,6 +82,38 @@ check_pin_retries() {
 		die "the YubiKey has ${retries} PIN tries left, not using ${pin}; fix it, then run --test-pin to reset the counter"
 }
 
+# one run at a time, as they share the card
+open_card() {
+	load_key
+	exec 9> "${sign_home}/run.lock"
+	flock 9
+	check_pin_retries
+}
+
+sign_isos() {
+	local iso
+	for iso in "$@"; do
+		[ -f "${iso}" ] || die "no ${iso}"
+	done
+	if [ ! -f "${pin}" ]; then
+		echo "signing is off (no ${pin}), leaving $* unsigned" >&2
+		return 0
+	fi
+	open_card
+	for iso in "$@"; do
+		echo "signing ${iso}"
+		rm -f "${iso}.asc"
+		# shellcheck disable=SC2086 # pinentry is a list of options
+		flock "${lock}" gpg --homedir "${sign_home}" --batch --no-tty ${pinentry} \
+			--local-user "${key}" --digest-algo SHA512 --armor --output "${iso}.asc" --detach-sign "${iso}" < /dev/null ||
+			die "signing ${iso} failed: is the YubiKey plugged in and ${pin} right?"
+		gpg --homedir "${verify_home}" --batch --no-tty --verify "${iso}.asc" "${iso}" || {
+			rm -f "${iso}.asc"
+			die "the new signature of ${iso} doesn't verify"
+		}
+	done
+}
+
 # emaint drops signed packages it can't verify from the index
 refresh_index() {
 	BINPKG_GPG_VERIFY_GPG_HOME=${verify_home} PKGDIR=$1 FEATURES="${FEATURES:-} compress-index" emaint binhost --fix
@@ -95,10 +129,7 @@ sign() {
 		done
 		return "${status}"
 	fi
-	load_key
-	exec 9> "${sign_home}/run.lock"
-	flock 9
-	check_pin_retries
+	open_card
 	test_signature || die "test signature with ${key} failed: is the YubiKey plugged in and ${pin} right?"
 
 	export BINPKG_GPG_SIGNING_GPG_HOME=${sign_home}
@@ -123,7 +154,12 @@ sign() {
 
 case "${1:-}" in
 	"")
-		die "usage: ${0##*/} PKGDIR... | --verify PKGDIR... | --init PUBKEY.asc | --test-pin"
+		die "usage: ${0##*/} PKGDIR... | --iso ISO... | --verify PKGDIR... | --init PUBKEY.asc | --test-pin"
+		;;
+	--iso)
+		shift
+		[ "$#" -gt 0 ] || die "--iso needs an iso"
+		sign_isos "$@"
 		;;
 	--verify)
 		shift

@@ -108,6 +108,26 @@ livecd/tools/check-mirror-signed.sh
 livecd/tools/check-mirror-signed.sh -m https://pentoo.osuosl.org/Packages/ amd64_23.0s-hardened
 ```
 
+## Signing isos
+
+`mirror_sync` signs each iso with the same key and PIN file before the rsync
+publishes it: `pentoo_sign_binpkgs.sh --iso ISO...` writes the detached
+signature `ISO.asc` and verifies it. If that fails, the iso isn't published
+and the build fails. With signing off, isos are published unsigned.
+
+To check a downloaded iso, import the key once, compare its fingerprint with
+`FFB957A9397712C1EC079E30BE0908FC837B76F4`, then verify:
+
+```
+curl -fsSL https://raw.githubusercontent.com/pentoo/pentoo-overlay/master/sec-keys/openpgp-keys-pentoo-release/files/pentoo-release.asc | gpg --import
+gpg --fingerprint FFB957A9397712C1EC079E30BE0908FC837B76F4
+gpg --verify pentoo-amd64-hardened-VERSION.iso.asc pentoo-amd64-hardened-VERSION.iso
+```
+
+gpg should say `Good signature from "Pentoo Binpkg Signing Key ..."`. The
+warning that the key isn't certified with a trusted signature is normal
+unless you have signed the key yourself.
+
 ## Tests
 
 `livecd/tools/test-catalyst-clean.sh` checks that `catalyst_clean` in
