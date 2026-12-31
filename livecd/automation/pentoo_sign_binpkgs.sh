@@ -1,8 +1,8 @@
 #!/bin/bash
 # Sign the unsigned gpkg binpkgs in each PKGDIR with the binhost key on the
 # YubiKey, refresh the PKGDIR's index and verify every package in it.  The
-# card's user PIN file is the switch: without it this only says signing is
-# off and exits 0.  See "Signing binpkgs" in README.md.
+# card's user PIN file is the switch: without it this only refreshes the
+# index.  See "Signing binpkgs" in README.md.
 #
 # usage: pentoo_sign_binpkgs.sh PKGDIR...
 #        pentoo_sign_binpkgs.sh --verify PKGDIR...
@@ -80,12 +80,20 @@ check_pin_retries() {
 		die "the YubiKey has ${retries} PIN tries left, not using ${pin}; fix it, then run --test-pin to reset the counter"
 }
 
+# emaint drops signed packages it can't verify from the index
+refresh_index() {
+	BINPKG_GPG_VERIFY_GPG_HOME=${verify_home} PKGDIR=$1 FEATURES="${FEATURES:-} compress-index" emaint binhost --fix
+}
+
 sign() {
-	local pkgdir status=0 features f
+	local pkgdir status=0 f
 	local -a unsigned
 	if [ ! -f "${pin}" ]; then
-		echo "binpkg signing is off (no ${pin}), leaving $* unsigned" >&2
-		return 0
+		echo "binpkg signing is off (no ${pin}), only refreshing the index of $*" >&2
+		for pkgdir in "$@"; do
+			refresh_index "${pkgdir}" || status=1
+		done
+		return "${status}"
 	fi
 	load_key
 	exec 9> "${sign_home}/run.lock"
@@ -107,9 +115,7 @@ sign() {
 		if [ "${#unsigned[@]}" -gt 0 ]; then
 			printf '%s\0' "${unsigned[@]}" | xargs -0 -n1 -P4 gpkg-sign --allow-unsigned || status=1
 		fi
-		features="${FEATURES:-}"
-		[ ! -f "${pkgdir}/Packages.gz" ] || features+=" compress-index"
-		PKGDIR=${pkgdir} FEATURES=${features} emaint binhost --fix || status=1
+		refresh_index "${pkgdir}" || status=1
 		verify "${pkgdir}" || status=1
 	done
 	return "${status}"

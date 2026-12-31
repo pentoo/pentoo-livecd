@@ -79,7 +79,9 @@ mirror_sync() {
     fi
     if [ "${stage}" != "${stage/livecd/}" ] || [ "${stage}" != "${stage/full/}" ]; then
       #sync packages for anything called livecd or full.  These are the stages which run eclean-pkg and fixpackages
-      wait_for_it rsync -aEXuh --progress --delete --omit-dir-times "/catalyst/packages/${profile_arch}-hardened" /mnt/mirror/local_mirror/Packages/
+      #signing changes size and mtime, so the pkgcache's index doesn't fit the mirror's
+      #packages; pentoo_sign_binpkgs.sh indexes them, signing on or off
+      wait_for_it rsync -aEXuh --progress --delete --omit-dir-times --exclude='/*/Packages' --exclude='/*/Packages.gz' "/catalyst/packages/${profile_arch}-hardened" /mnt/mirror/local_mirror/Packages/
       if ! sign_binpkgs "/mnt/mirror/local_mirror/Packages/${profile_arch}-hardened"; then
         echo "hardened ${arch} binpkg signing FAILED" 1>&2
         FAILED=1
