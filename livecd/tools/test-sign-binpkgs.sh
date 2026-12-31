@@ -142,6 +142,30 @@ echo test-pin > "${sign_home}/pin"
 chmod 600 "${sign_home}/pin"
 check "--test-pin accepts the right PIN file" run --test-pin
 lock_card
+
+iso=${root}/pentoo-test.iso
+iso_verifies() {
+	gpg --homedir "${verify_home}" --batch --verify "${iso}.asc" "${iso}"
+}
+head -c 1M /dev/urandom > "${iso}"
+mv "${sign_home}/pin" "${root}/pin"
+check "--iso succeeds with signing off" run --iso "${iso}"
+check "--iso makes no signature with signing off" test ! -e "${iso}.asc"
+echo wrong-pin > "${sign_home}/pin"
+check "--iso fails with a wrong PIN file" fails run --iso "${iso}"
+check "a wrong PIN file leaves no iso signature" test ! -e "${iso}.asc"
+mv "${root}/pin" "${sign_home}/pin"
+lock_card
+check "--iso signs an iso" run --iso "${iso}"
+check "the iso signature verifies" iso_verifies
+echo old > "${iso}.asc"
+check "--iso replaces an old signature" run --iso "${iso}"
+check "the new iso signature verifies" iso_verifies
+echo x >> "${iso}"
+check "a changed iso doesn't verify" fails iso_verifies
+check "--iso fails for a missing iso" fails run --iso "${root}/none.iso"
+lock_card
+
 check "signing with the PIN file succeeds" run "${pkgdir}"
 check "every package is signed" all_signed
 check "--verify passes" run --verify "${pkgdir}"

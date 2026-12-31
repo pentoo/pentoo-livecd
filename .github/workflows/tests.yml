@@ -26,6 +26,8 @@ jobs:
         run: livecd/tools/test-image-cleanup.sh
       - name: iso trusts the binhost key at boot
         run: livecd/tools/test-livecd-trust-hook.sh
+      - name: merged branches get deleted
+        run: livecd/tools/test-delete-merged-branches.sh
 
   sign:
     runs-on: ubuntu-latest

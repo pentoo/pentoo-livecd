@@ -58,23 +58,28 @@ sign_binpkgs() {
   /usr/src/pentoo/pentoo-livecd/livecd/automation/pentoo_sign_binpkgs.sh "$1"
 }
 
+sign_isos() {
+  /usr/src/pentoo/pentoo-livecd/livecd/automation/pentoo_sign_binpkgs.sh --iso "$@"
+}
+
 mirror_sync() {
   if [ "${FAILED}" = "0" ]; then
     echo "hardened ${arch} build successful" 1>&2
     if [ "${stage}" != "${stage/livecd/}" ]; then
-      #the tools list has to be in the release dir before the rsync publishes it
       if [ "${stage}" != "${stage/full/}" ]; then
-        #full iso
-        mv "/catalyst/log/tool-list/tools_list_${arch}-hardened.json" /catalyst/release/Pentoo_Full_${arch}_hardened/
-        wait_for_it rsync -aEXuh --progress --delete --omit-dir-times "/catalyst/release/Pentoo_Full_${arch}_hardened" /mnt/mirror/local_mirror/daily-autobuilds/
+        release="/catalyst/release/Pentoo_Full_${arch}_hardened"
       elif [ "${stage}" != "${stage/core/}" ]; then
-        #core iso
-        mv "/catalyst/log/tool-list/tools_list_${arch}-hardened.json" /catalyst/release/Pentoo_Core_${arch}_hardened/
-        wait_for_it rsync -aEXuh --progress --delete --omit-dir-times "/catalyst/release/Pentoo_Core_${arch}_hardened" /mnt/mirror/local_mirror/daily-autobuilds/
+        release="/catalyst/release/Pentoo_Core_${arch}_hardened"
       else
-        #normal iso
-        mv "/catalyst/log/tool-list/tools_list_${arch}-hardened.json" /catalyst/release/Pentoo_${arch}_hardened/
-        wait_for_it rsync -aEXuh --progress --delete --omit-dir-times "/catalyst/release/Pentoo_${arch}_hardened" /mnt/mirror/local_mirror/daily-autobuilds/
+        release="/catalyst/release/Pentoo_${arch}_hardened"
+      fi
+      #the tools list has to be in the release dir before the rsync publishes it
+      mv "/catalyst/log/tool-list/tools_list_${arch}-hardened.json" "${release}/"
+      if sign_isos "${release}"/*.iso; then
+        wait_for_it rsync -aEXuh --progress --delete --omit-dir-times "${release}" /mnt/mirror/local_mirror/daily-autobuilds/
+      else
+        echo "hardened ${arch} iso signing FAILED, not publishing the iso" 1>&2
+        FAILED=1
       fi
     fi
     if [ "${stage}" != "${stage/livecd/}" ] || [ "${stage}" != "${stage/full/}" ]; then

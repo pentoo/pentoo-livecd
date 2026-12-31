@@ -1,0 +1,35 @@
+name: Delete merged branches
+on:
+  # a merge by auto-merge starts no workflow, but comes right after the PR's last required check
+  workflow_run:
+    workflows: [tests]
+    types: [completed]
+    branches-ignore: [master]
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: read
+
+concurrency:
+  group: delete-merged-branches
+
+jobs:
+  delete:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    steps:
+      # the default branch, never the PR's: this has a write token
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          persist-credentials: false
+      - name: Delete merged branches
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: livecd/tools/delete-merged-branches.sh ${PR_SHA:+-w "${PR_SHA}"} "${GITHUB_REPOSITORY}"
