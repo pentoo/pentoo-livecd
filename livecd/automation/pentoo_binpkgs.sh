@@ -19,7 +19,9 @@ do
   catalyst_clean
   if [ "${FAILED}" = "0" ]; then
     echo "${PROFILE} ${arch} build successful" 1>&2
-    wait_for_it rsync -aEXuh --progress --delete --omit-dir-times "/catalyst/packages/${profile_arch}-${PROFILE}" /mnt/mirror/local_mirror/Packages/
+    #signing changes size and mtime, so the pkgcache's index doesn't fit the mirror's
+    #packages; pentoo_sign_binpkgs.sh indexes them, signing on or off
+    wait_for_it rsync -aEXuh --progress --delete --omit-dir-times --exclude='/*/Packages' --exclude='/*/Packages.gz' "/catalyst/packages/${profile_arch}-${PROFILE}" /mnt/mirror/local_mirror/Packages/
     if ! sign_binpkgs "/mnt/mirror/local_mirror/Packages/${profile_arch}-${PROFILE}"; then
       echo "${PROFILE} ${arch} binpkg signing FAILED" 1>&2
       SIGN_FAILED=1

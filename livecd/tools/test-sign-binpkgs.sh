@@ -81,6 +81,30 @@ all_signed() {
 	done < <(find "${pkgdir}" -name '*.gpkg.tar' -print0)
 }
 
+index_matches() {
+	python3 -I - "${pkgdir}" <<- 'EOF'
+		import gzip, os, sys
+		top = sys.argv[1]
+		with open(top + "/Packages", encoding="utf-8") as f:
+		    index = f.read()
+		if gzip.open(top + "/Packages.gz", "rt", encoding="utf-8").read() != index:
+		    sys.exit("Packages.gz differs from Packages")
+		listed = {}
+		for stanza in index.split("\n\n")[1:]:
+		    d = dict(l.split(": ", 1) for l in stanza.splitlines() if ": " in l)
+		    if d:
+		        listed[d["PATH"]] = (int(d["SIZE"]), int(d["MTIME"]))
+		files = {}
+		for path, _, names in os.walk(top):
+		    for n in names:
+		        if n.endswith(".gpkg.tar"):
+		            st = os.stat(os.path.join(path, n))
+		            files[os.path.relpath(os.path.join(path, n), top)] = (st.st_size, int(st.st_mtime))
+		if listed != files:
+		    sys.exit("index and files differ: %s" % sorted(set(listed.items()) ^ set(files.items())))
+	EOF
+}
+
 unchanged() {
 	diff "$1" <(snapshot)
 }
@@ -131,6 +155,16 @@ quickpkg_into "${pkgdir}" app-arch/bzip2
 check "a run with a new package succeeds" run "${pkgdir}"
 check "the new package is signed" all_signed
 check "the old packages are left alone" diff <(grep '\.gpkg\.tar ' "${signed}") <(snapshot | grep '\.gpkg\.tar ' | grep -v '^app-arch/bzip2/')
+
+mv "${sign_home}/pin" "${root}/pin"
+quickpkg_into "${pkgdir}" sys-apps/which
+cp -a "${root}/unsigned/Packages" "${root}/unsigned/Packages.gz" "${pkgdir}/"
+check "a run after removing the PIN file succeeds" run "${pkgdir}"
+check "the new package stays unsigned" fails all_signed
+check "the index matches the signed and the unsigned packages" index_matches
+mv "${root}/pin" "${sign_home}/pin"
+check "signing resumes once the PIN file is back" run "${pkgdir}"
+check "every package is signed again" all_signed
 
 victim=$(cd "${pkgdir}" && find . -path './sys-apps/sed/*.gpkg.tar' -printf '%P\n')
 cp -a "${pkgdir}/${victim}" "${root}/victim"

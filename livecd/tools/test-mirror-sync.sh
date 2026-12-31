@@ -112,12 +112,23 @@ check "build without a list publishes none" test ! -e "${autobuilds}/Pentoo_Core
 
 for profile_arch in amd64_23.0s x86_23.0s; do
 	mkdir -p "${root}/catalyst/packages/${profile_arch}-hardened"
-	touch "${root}/catalyst/packages/${profile_arch}-hardened/Packages"
+	mkdir -p "${root}/catalyst/packages/${profile_arch}-hardened/app-misc/foo"
+	touch "${root}/catalyst/packages/${profile_arch}-hardened/"{Packages,Packages.gz,app-misc/foo/foo-1-1.gpkg.tar}
 done
 rm -rf "${packages}"
 PATH="${root}/bin:${PATH}" sh "${root}/pentoo_binpkgs.sh" > /dev/null 2>&1 || true
-check "pentoo_binpkgs.sh syncs amd64_23.0s-hardened" test -f "${packages}/amd64_23.0s-hardened/Packages"
-check "pentoo_binpkgs.sh syncs x86_23.0s-hardened" test -f "${packages}/x86_23.0s-hardened/Packages"
+check "pentoo_binpkgs.sh syncs amd64_23.0s-hardened" test -f "${packages}/amd64_23.0s-hardened/app-misc/foo/foo-1-1.gpkg.tar"
+check "pentoo_binpkgs.sh syncs x86_23.0s-hardened" test -f "${packages}/x86_23.0s-hardened/app-misc/foo/foo-1-1.gpkg.tar"
+check "pentoo_binpkgs.sh leaves the pkgcache's index behind" test ! -e "${packages}/amd64_23.0s-hardened/Packages"
+
+echo mirror > "${packages}/amd64_23.0s-hardened/Packages"
+cp "${packages}/amd64_23.0s-hardened/Packages" "${packages}/amd64_23.0s-hardened/Packages.gz"
+touch -d "2 days ago" "${packages}/amd64_23.0s-hardened/"Packages{,.gz}
+rm "${root}/catalyst/packages/amd64_23.0s-hardened/app-misc/foo/foo-1-1.gpkg.tar"
+build livecd-stage2 0 pentoo-4.iso "normal 4"
+check "mirror_sync deletes binpkgs gone from the pkgcache" test ! -e "${packages}/amd64_23.0s-hardened/app-misc/foo/foo-1-1.gpkg.tar"
+check "mirror_sync keeps the mirror's own Packages" grep -qx mirror "${packages}/amd64_23.0s-hardened/Packages"
+check "mirror_sync keeps the mirror's own Packages.gz" grep -qx mirror "${packages}/amd64_23.0s-hardened/Packages.gz"
 
 rm -f "${root}/signed" "${root}/mirror-ran"
 PATH="${root}/bin:${PATH}" sh "${root}/pentoo_binpkgs.sh" > /dev/null 2>&1 || true

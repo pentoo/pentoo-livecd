@@ -39,7 +39,8 @@ reject signed packages from a key they don't trust. `mirror_sync` and
 `livecd/automation/pentoo_sign_binpkgs.sh`. It does three things:
 
 - signs every unsigned gpkg with `gpkg-sign`
-- refreshes `Packages`/`Packages.gz` with `emaint binhost --fix`
+- refreshes `Packages`/`Packages.gz` with `emaint binhost --fix`. The rsync
+  leaves the pkgcache's index out, as it doesn't match signed packages
 - checks every package with `pentoo_verify_binpkgs.py`, the same way emerge
   does with `FEATURES=binpkg-request-signature`, and checks that the index
   matches the files
@@ -47,8 +48,10 @@ reject signed packages from a key they don't trust. `mirror_sync` and
 If any step fails, the run fails and `pentoo_binpkgs.sh` doesn't run
 `mirror.sh`. The user PIN file `/root/.gnupg-binpkg-signing/pin` is the
 switch: signing is off until it exists, and removing it turns signing off
-again. Only create it once clients trust the key in `/etc/portage/gnupg`:
-emerge refuses signed binpkgs from an unknown key.
+again. With signing off, new packages stay unsigned, already signed ones stay
+signed, and the index is still refreshed. Only create it once clients trust
+the key in `/etc/portage/gnupg`: emerge refuses signed binpkgs from an unknown
+key.
 
 The key is NIST P-384 (ECDSA), generated on a YubiKey, and expires in 900
 days, the GLEP 63 maximum. GLEP 63 itself only allows RSA or curve 25519 for
