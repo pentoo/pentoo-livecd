@@ -29,7 +29,7 @@ if [ "${#mirrors[@]}" -eq 0 ]; then
 	mirrors=(
 		https://ftp.acc.umu.se/mirror/pentoo.ch/Packages/
 		https://pentoo.osuosl.org/Packages/
-		https://www.pentoo.ch/isos/Packages/
+		https://www.pentoo.org/isos/Packages/
 	)
 fi
 
